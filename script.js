@@ -1,26 +1,16 @@
 let iranHistory = [];
 
-// ⚡ Fetch قیمت طلای ایران از TGJU + Milli
 async function fetchIranGold() {
   try {
-    const res1 = await fetch('https://api.tgju.online/v1/market/price/gold_18');
-    const data1 = await res1.json();
-    const price1 = parseInt(data1.data.p.replace(/,/g,''));
-
-    const res2 = await fetch('https://api.milli.ir/gold18'); // API رسمی Milli
-    const data2 = await res2.json();
-    const price2 = parseInt(data2.price.replace(/,/g,''));
-
-    const prices = [price1, price2];
-    const finalPrice = prices.sort((a,b)=>Math.abs(a - prices.reduce((x,y)=>x+y,0)/prices.length))[0];
-
+    const res = await fetch('https://api.tgju.online/v1/market/price/gold_18');
+    const data = await res.json();
+    const finalPrice = parseInt(data.data.p.replace(/,/g,''));
     document.getElementById('iranGold').innerText = finalPrice + ' تومان';
     iranHistory.push(finalPrice);
     if (iranHistory.length > 3600) iranHistory.shift();
   } catch(e){ console.log('خطا در دریافت طلای ایران', e); }
 }
 
-// ⚡ Fetch طلای جهانی و حباب سکه (نمونه)
 async function fetchWorldGold() {
   try {
     const res = await fetch('https://api.tgju.online/v1/market/price/ons');
@@ -37,12 +27,11 @@ async function fetchSekehBubble() {
   } catch(e){ console.log('خطا در حباب سکه', e); }
 }
 
-// ⚡ تحلیل لحظه‌ای با حد ضرر و حد سود
 function analyze() {
   if (!iranHistory.length) return;
   const current = iranHistory[iranHistory.length-1];
-  let stopLoss = current - 1000000; // نمونه حد ضرر دینامیک
-  let takeProfit = current + 1000000; // نمونه حد سود دینامیک
+  let stopLoss = current - 1000000;
+  let takeProfit = current + 1000000;
   document.getElementById('stopLoss').innerText = "حد ضرر: " + stopLoss + " تومان";
   document.getElementById('takeProfit').innerText = "حد سود: " + takeProfit + " تومان";
 
@@ -55,7 +44,6 @@ function analyze() {
   adviceDiv.className = adviceText.includes("بخر") ? "green" : adviceText.includes("بفروش") ? "red" : "yellow";
 }
 
-// ⚡ پیش‌بینی ۱ ساعت آینده با روند ساده خطی
 function predict() {
   if (iranHistory.length < 10) return;
   const n = iranHistory.length;
@@ -71,7 +59,6 @@ function predict() {
   document.getElementById('prediction').innerText = "قیمت طلا در ۱ ساعت بعد: " + Math.round(future) + " تومان";
 }
 
-// ⚡ نمودار روند ۵ دقیقه اخیر
 let ctx = document.getElementById('trendChart').getContext('2d');
 let trendChart = new Chart(ctx, {
   type: 'line',
@@ -90,7 +77,6 @@ function updateChart() {
   trendChart.update();
 }
 
-// ⚡ بروزرسانی همه
 async function updateAll() {
   await fetchIranGold();
   await fetchWorldGold();
